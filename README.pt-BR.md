@@ -27,9 +27,7 @@ Duas sessões gravadas do Claude Code, em inglês, com o mesmo prompt e os mesmo
 ocupado com outro trabalho. À esquerda, o `du` demorou tanto que o Claude Code o mandou para segundo plano e o agente teve
 de voltar para buscar a resposta. Tempo real, nada foi acelerado. Avisos da conta e caminhos temporários foram ocultados.
 
-[![O filme, com legendas em inglês: o original e o dublê disputam uma corrida por 300.000 arquivos](https://raw.githubusercontent.com/Castrozan/standin/69b4213b5b33af4503829db5507a84d89ef2d402/standin-film.webp)](https://github.com/Castrozan/standin/blob/69b4213b5b33af4503829db5507a84d89ef2d402/standin-film.mp4)
-
-[Baixe o filme com a narração](https://github.com/Castrozan/standin/blob/69b4213b5b33af4503829db5507a84d89ef2d402/standin-film.mp4) (38 segundos, em inglês).
+[Assista ao filme narrado, em inglês](https://github.com/user-attachments/assets/e02c9ff1-aedd-4ba4-a251-38cacd3b1776)
 
 ## Como funciona
 

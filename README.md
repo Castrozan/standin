@@ -27,9 +27,7 @@ Two recorded Claude Code sessions, same prompt, same 300,000 made-up files, on a
 `du` took so long that Claude Code moved it to the background and the agent had to go back for the answer. Real time,
 nothing sped up. Account notices and temporary paths are hidden.
 
-[![The film, with captions: the original and its double race through 300,000 files](https://raw.githubusercontent.com/Castrozan/standin/69b4213b5b33af4503829db5507a84d89ef2d402/standin-film.webp)](https://github.com/Castrozan/standin/blob/69b4213b5b33af4503829db5507a84d89ef2d402/standin-film.mp4)
-
-[Get the film with its narration](https://github.com/Castrozan/standin/blob/69b4213b5b33af4503829db5507a84d89ef2d402/standin-film.mp4) (38 seconds).
+[Watch the narrated film](https://github.com/user-attachments/assets/e02c9ff1-aedd-4ba4-a251-38cacd3b1776)
 
 ## How it works
 
