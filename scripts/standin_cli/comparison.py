@@ -16,7 +16,8 @@ from standin_cli.past_commands import past_commands
 
 LONGEST_RUN_SECONDS = 5
 SLOWER_BY_SECONDS = 0.1
-RUNS_BEHIND_A_VERDICT = 3
+RUNS_TO_CLEAR = 3
+RUNS_TO_CALL_SLOWER = 10
 SIZE = re.compile(r"([\d.,]+)([BKMGTP]?)")
 UNITS = "BKMGTP"
 
@@ -94,12 +95,12 @@ def seconds_of(version: Version, call: dict, **switches: str) -> float:
 
 
 def speed_verdict(version: Version, call: dict) -> str | None:
-    runs = [
-        (seconds_of(version, call, STANDIN_OFF="1"), seconds_of(version, call)) for _ in range(RUNS_BEHIND_A_VERDICT)
-    ]
-    original, replacement = (min(seconds) for seconds in zip(*runs))
-    if not is_slower(original, replacement):
-        return None
+    original = replacement = math.inf
+    for finished_runs in range(1, RUNS_TO_CALL_SLOWER + 1):
+        original = min(original, seconds_of(version, call, STANDIN_OFF="1"))
+        replacement = min(replacement, seconds_of(version, call))
+        if finished_runs >= RUNS_TO_CLEAR and not is_slower(original, replacement):
+            return None
     return "does not finish in time" if replacement == math.inf else "is slower"
 
 
