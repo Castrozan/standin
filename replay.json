@@ -1,0 +1,9 @@
+{
+  "surfaces": [
+    {
+      "name": "standin",
+      "kind": "unrequested-changes",
+      "paths": [".", ":!*.lock"]
+    }
+  ]
+}

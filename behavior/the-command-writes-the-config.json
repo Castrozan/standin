@@ -1,0 +1,1 @@
+{"does":"The standin command makes every configuration change and writes it to the config file.","paths":["scripts/standin_cli/changes.py","scripts/standin_cli/__main__.py"]}

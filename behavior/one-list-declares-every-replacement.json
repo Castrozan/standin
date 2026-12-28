@@ -1,0 +1,1 @@
+{"does":"One config file declares every replacement, so the system stays cohesive instead of scattered across aliases.","paths":["launcher/config.h","scripts/standin_cli/config.py"]}

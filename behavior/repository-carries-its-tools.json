@@ -1,0 +1,1 @@
+{"does":"The repository holds all the tools agents need to work on replacements, separate from the dotfiles.","paths":["scripts/standin_cli/__main__.py","scripts/standin_cli/comparison.py","scripts/standin_cli/past_commands.py"]}
