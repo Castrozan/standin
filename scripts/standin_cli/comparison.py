@@ -1,5 +1,6 @@
 import argparse
 import json
+import math
 import os
 import pathlib
 import re
@@ -15,6 +16,7 @@ from standin_cli.past_commands import past_commands
 
 LONGEST_RUN_SECONDS = 5
 SLOWER_BY_SECONDS = 0.1
+RUNS_BEHIND_A_VERDICT = 3
 SIZE = re.compile(r"([\d.,]+)([BKMGTP]?)")
 UNITS = "BKMGTP"
 
@@ -80,8 +82,25 @@ def output_verdict(original: Answer, replacement: Answer) -> str | None:
     return "rounds sizes differently" if differs_only_in_rounding(original, replacement) else "prints something else"
 
 
-def is_slower(original: Answer, replacement: Answer) -> bool:
-    return replacement.seconds > original.seconds * 1.5 + SLOWER_BY_SECONDS
+def is_slower(original_seconds: float, replacement_seconds: float) -> bool:
+    return replacement_seconds > original_seconds * 1.5 + SLOWER_BY_SECONDS
+
+
+def seconds_of(version: Version, call: dict, **switches: str) -> float:
+    try:
+        return version.run(call, **switches).seconds
+    except subprocess.TimeoutExpired:
+        return math.inf
+
+
+def speed_verdict(version: Version, call: dict) -> str | None:
+    runs = [
+        (seconds_of(version, call, STANDIN_OFF="1"), seconds_of(version, call)) for _ in range(RUNS_BEHIND_A_VERDICT)
+    ]
+    original, replacement = (min(seconds) for seconds in zip(*runs))
+    if not is_slower(original, replacement):
+        return None
+    return "does not finish in time" if replacement == math.inf else "is slower"
 
 
 def differences(version: Version, call: dict) -> dict[str, str | None]:
@@ -94,13 +113,12 @@ def differences(version: Version, call: dict) -> dict[str, str | None]:
         return {}
     try:
         replacement = version.run(call)
-        found = {"output": output_verdict(original, replacement)}
-        if is_slower(original, replacement):
-            again = version.run(call)
-            found["speed"] = "is slower" if is_slower(version.run(call, STANDIN_OFF="1"), again) else None
-        return found
     except subprocess.TimeoutExpired:
-        return {"speed": "does not finish in time"}
+        return {"speed": speed_verdict(version, call)}
+    return {
+        "output": output_verdict(original, replacement),
+        "speed": speed_verdict(version, call) if is_slower(original.seconds, replacement.seconds) else None,
+    }
 
 
 def compare_answers(request: argparse.Namespace) -> int:
