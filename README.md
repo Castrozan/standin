@@ -64,6 +64,10 @@ for app in bdu bfd bgrep; do
 done
 ```
 
+`ffmpeg` and `ffprobe` are played by [smear](https://github.com/alecharmon/smear), also written in Blood. I build it with
+[its lossy encoders switched off](https://github.com/Castrozan/.dotfiles/blob/main/machine-configuration/terminal/standin/smear-package.nix),
+so the original still does every encode that could cost quality. Without smear, the rules simply run the originals.
+
 **3. The rules.** Start from [the ones I use every day](https://github.com/Castrozan/.dotfiles/blob/main/machine-configuration/terminal/standin/config):
 
 ```sh
@@ -98,6 +102,18 @@ A made-up project of 300,000 files. Medians, with the same answer from both ever
 On Linux, 1,626 commands that agents had really typed were replayed both ways, and the double took about 1,570 of them.
 Two answered differently, both mistyped `fd` patterns, and the rules now leave that kind to the original. The same check
 has not finished on macOS.
+
+`ffmpeg` and `ffprobe` on Linux, with a finished 40-second video:
+
+| # | Job | Original | Double |
+| --- | --- | --- | --- |
+| 1 | `ffprobe` asked for a few fields | 0.06 s | 0.006 s |
+| 2 | Copy without encoding | 1.34 s | 0.02 s |
+| 3 | One frame as PNG | 0.55 s | 0.11 s |
+| 4 | Sound out of a video, as WAV | 0.12 s | 0.04 s |
+
+Row 1 went through standin, and all 198 answers were identical. Rows 2 to 4 ran smear directly. Of 983 `ffmpeg` commands
+agents had typed, it took 205. Encoding, contact sheets and loudness stay with the original.
 
 ## Privacy
 

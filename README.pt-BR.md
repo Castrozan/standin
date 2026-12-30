@@ -64,6 +64,11 @@ for app in bdu bfd bgrep; do
 done
 ```
 
+O `ffmpeg` e o `ffprobe` ficam com o [smear](https://github.com/alecharmon/smear), também escrito em Blood. Eu o compilo
+com [os codificadores com perda desligados](https://github.com/Castrozan/.dotfiles/blob/main/machine-configuration/terminal/standin/smear-package.nix),
+então o original continua fazendo toda codificação que poderia custar qualidade. Sem o smear, as regras apenas rodam os
+originais.
+
 **3. As regras.** Comece pelas
 [que eu uso todos os dias](https://github.com/Castrozan/.dotfiles/blob/main/machine-configuration/terminal/standin/config):
 
@@ -99,6 +104,18 @@ Um projeto inventado com 300.000 arquivos. Medianas, com a mesma resposta dos do
 No Linux, 1.626 comandos que agentes realmente digitaram foram repetidos dos dois jeitos, e o dublê assumiu cerca de
 1.570 deles. Dois responderam diferente, ambos padrões do `fd` com erro de digitação, e as regras agora deixam esse tipo
 com o original. A mesma verificação ainda não terminou no macOS.
+
+`ffmpeg` e `ffprobe` no Linux, com um vídeo pronto de 40 segundos:
+
+| # | Tarefa | Original | Dublê |
+| --- | --- | --- | --- |
+| 1 | `ffprobe` perguntado sobre alguns campos | 0,06 s | 0,006 s |
+| 2 | Copiar sem codificar | 1,34 s | 0,02 s |
+| 3 | Um quadro em PNG | 0,55 s | 0,11 s |
+| 4 | O som de um vídeo, em WAV | 0,12 s | 0,04 s |
+
+A linha 1 passou pelo standin, e as 198 respostas foram idênticas. As linhas 2 a 4 rodaram o smear diretamente. De 983
+comandos `ffmpeg` que agentes digitaram, ele assumiu 205. Codificação, folhas de contato e volume ficam com o original.
 
 ## Privacidade
 
