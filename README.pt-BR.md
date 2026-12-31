@@ -43,6 +43,9 @@ de voltar para buscar a resposta. Tempo real, nada foi acelerado. Avisos da cont
 As regras são um único arquivo pequeno, e uma mudança vale a partir do próximo comando. `standin explain du -sh .` diz quem
 responderia, e `standin off` devolve tudo aos originais.
 
+O `jq` quase sempre lê de um pipe, e um pipe não pode ser lido duas vezes. As regras dele dizem `single-run = yes`: depois
+que o dublê começa, só ele roda, e se quebrar você vê a falha em vez de meia resposta.
+
 ## Instalação
 
 Você precisa do [Nix](https://nixos.org/download/) em um Mac com Apple Silicon ou em Linux x86-64.
@@ -53,13 +56,13 @@ Você precisa do [Nix](https://nixos.org/download/) em um Mac com Apple Silicon 
 nix profile install github:Castrozan/standin
 ```
 
-**2. Os dublês.** O Standin não os inclui. Estes três vêm da [Blood](https://github.com/anomalyco/blood), uma linguagem
+**2. Os dublês.** O Standin não os inclui. Estes quatro vêm da [Blood](https://github.com/anomalyco/blood), uma linguagem
 jovem que se declara em pré-alfa inicial, e são compilados do código-fonte dela.
 
 ```sh
 git clone --depth 1 --branch v0.0.28 https://github.com/anomalyco/blood
 cd blood
-for app in bdu bfd bgrep; do
+for app in bdu bfd bgrep bjq; do
   nix run github:grisetio/blood-nix -- build apps/$app -o ~/.local/bin/$app
 done
 ```
@@ -104,6 +107,16 @@ Um projeto inventado com 300.000 arquivos. Medianas, com a mesma resposta dos do
 No Linux, 1.626 comandos que agentes realmente digitaram foram repetidos dos dois jeitos, e o dublê assumiu cerca de
 1.570 deles. Dois responderam diferente, ambos padrões do `fd` com erro de digitação, e as regras agora deixam esse tipo
 com o original. A mesma verificação ainda não terminou no macOS.
+
+`jq` em um Mac tranquilo, pegando um campo de cada registro:
+
+| # | Entrada | Original | Com o Standin |
+| --- | --- | --- | --- |
+| 1 | 14 MB | 158 ms | 17 ms |
+| 2 | 1,4 MB | 19 ms | 5 ms |
+| 3 | 1 KB | 2,5 ms | 3,4 ms |
+
+No Mac, as menores entradas custam cerca de um milissegundo a mais. No Linux elas também ficam mais rápidas.
 
 `ffmpeg` e `ffprobe` no Linux, com um vídeo pronto de 40 segundos:
 

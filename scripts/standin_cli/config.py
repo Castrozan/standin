@@ -4,7 +4,7 @@ import tempfile
 from dataclasses import dataclass, field
 
 LIST_KEYS = ("only-with-option", "original-for", "original-for-under-decimal-comma", "rejection")
-SWITCH_KEYS = ("original-for-overlapping-paths", "off")
+SWITCH_KEYS = ("original-for-overlapping-paths", "single-run", "off")
 KEYS = ("program", *LIST_KEYS, *SWITCH_KEYS)
 LONGEST_LIST = 64
 

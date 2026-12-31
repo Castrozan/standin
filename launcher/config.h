@@ -17,6 +17,7 @@ struct rules {
   const char *program;
   int is_off;
   int original_for_overlapping_paths;
+  int single_run;
   struct list only_with_options;
   struct list original_for;
   struct list original_for_under_decimal_comma;
@@ -39,6 +40,8 @@ static int assign(struct rules *rules, const char *key, const char *value) {
     return rules->is_off = is_yes(value);
   if (strcmp(key, "original-for-overlapping-paths") == 0)
     return rules->original_for_overlapping_paths = is_yes(value);
+  if (strcmp(key, "single-run") == 0)
+    return rules->single_run = is_yes(value);
   if (strcmp(key, "only-with-option") == 0)
     return add_item(&rules->only_with_options, value);
   if (strcmp(key, "original-for") == 0)

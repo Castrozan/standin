@@ -48,6 +48,13 @@ static pid_t start_replacement(const char *program, char **arguments,
   return failure ? -1 : child;
 }
 
+static void become_replacement(const char *program, char **arguments) {
+  char *original_name = arguments[0];
+  arguments[0] = (char *)name_in(program);
+  execv(program, arguments);
+  arguments[0] = original_name;
+}
+
 static void handle_stop_signals(void (*handler)(int)) {
   signal(SIGTERM, handler);
   signal(SIGINT, handler);
@@ -124,6 +131,10 @@ int main(int argument_count, char **arguments) {
     reason.text = "its program is not on PATH";
   if (is_set("STANDIN_EXPLAIN"))
     return explain(arguments[0], program, reason);
+  if (!reason.text && rules.single_run) {
+    become_replacement(program, arguments);
+    run_original(arguments);
+  }
   int errors[2];
   if (reason.text || pipe(errors) != 0)
     run_original(arguments);

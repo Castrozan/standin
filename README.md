@@ -43,6 +43,9 @@ nothing sped up. Account notices and temporary paths are hidden.
 The rules are one small file, and a change applies to the next command. `standin explain du -sh .` tells you who would
 answer, and `standin off` sends everyone home.
 
+`jq` usually reads a pipe, and a pipe can't be read twice. Its rules say `single-run = yes`: once the double starts, it is
+the only one that runs, and if it crashes you see the crash instead of half an answer.
+
 ## Install
 
 You need [Nix](https://nixos.org/download/) on an Apple Silicon Mac or x86-64 Linux.
@@ -53,13 +56,13 @@ You need [Nix](https://nixos.org/download/) on an Apple Silicon Mac or x86-64 Li
 nix profile install github:Castrozan/standin
 ```
 
-**2. The doubles.** Standin does not include them. These three come from [Blood](https://github.com/anomalyco/blood), a
+**2. The doubles.** Standin does not include them. These four come from [Blood](https://github.com/anomalyco/blood), a
 young language that calls itself early pre-alpha, and are built from its source.
 
 ```sh
 git clone --depth 1 --branch v0.0.28 https://github.com/anomalyco/blood
 cd blood
-for app in bdu bfd bgrep; do
+for app in bdu bfd bgrep bjq; do
   nix run github:grisetio/blood-nix -- build apps/$app -o ~/.local/bin/$app
 done
 ```
@@ -102,6 +105,16 @@ A made-up project of 300,000 files. Medians, with the same answer from both ever
 On Linux, 1,626 commands that agents had really typed were replayed both ways, and the double took about 1,570 of them.
 Two answered differently, both mistyped `fd` patterns, and the rules now leave that kind to the original. The same check
 has not finished on macOS.
+
+`jq` on a quiet Mac, taking one field from every record:
+
+| # | Input | Original | Through standin |
+| --- | --- | --- | --- |
+| 1 | 14 MB | 158 ms | 17 ms |
+| 2 | 1.4 MB | 19 ms | 5 ms |
+| 3 | 1 KB | 2.5 ms | 3.4 ms |
+
+On a Mac the smallest inputs cost about a millisecond more. On Linux they are faster too.
 
 `ffmpeg` and `ffprobe` on Linux, with a finished 40-second video:
 
