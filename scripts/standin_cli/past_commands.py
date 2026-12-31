@@ -10,6 +10,7 @@ DISCARDED_ERRORS = re.compile(r"\s*2>\s*(?:/dev/null|&1)")
 HERE_DOCUMENT = re.compile(r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n.*?^[ \t]*\2$", re.DOTALL | re.MULTILINE)
 TOKEN = re.compile(r"""\\.?|'[^']*'?|"(?:[^"\\]+|\\.?)*"?|\|\||&&|[|&;\n]|[^\\'"|&;\n]+""", re.DOTALL)
 ESCAPED_CHARACTER = re.compile(r"\\.", re.DOTALL)
+TRAILING_SPACE = re.compile(r"(?<!\\)\s+$")
 EXPANSION = re.compile(r"`|\$(?!HOME\b|\{HOME\})")
 SHELL_SYNTAX = re.compile(r"[<>()]")
 SEPARATORS = "|&;\n"
@@ -81,7 +82,7 @@ def commands_in(command: str, directory: str, names: set[str]) -> Iterator[PastC
         directory = directory_after(directory, segment, words)
         if words and words[0] in names:
             can_run_again = bool(directory) and not segment.reads_a_pipe and not segment.needs_a_shell
-            yield PastCommand(words[0], segment.text.strip(), directory, can_run_again)
+            yield PastCommand(words[0], TRAILING_SPACE.sub("", segment.text.lstrip()), directory, can_run_again)
 
 
 def past_commands(names: set[str]) -> Iterator[tuple[str, PastCommand]]:
