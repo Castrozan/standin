@@ -45,6 +45,9 @@ answer, and `standin off` sends everyone home.
 
 A rule can cover one subcommand: `standin set "git status" PROGRAM` leaves the rest of `git` with the original.
 
+A rule can also add an option. On a Mac, `git grep -E` silently misses `\b`, and `add-after = -E -P` makes the same Git
+find it.
+
 `jq` usually reads a pipe, and a pipe can't be read twice. Its rules say `single-run = yes`: once the double starts, it is
 the only one that runs, and if it crashes you see the crash instead of half an answer.
 

@@ -22,6 +22,8 @@ struct rules {
   struct list only_with_options;
   struct list only_with_arguments;
   struct list options_with_value;
+  struct list add_after;
+  struct list added_options;
   struct list original_for;
   struct list original_for_under_decimal_comma;
   struct list rejections;
@@ -36,7 +38,16 @@ static int add_item(struct list *list, const char *item) {
 
 static int is_yes(const char *value) { return strcmp(value, "yes") == 0; }
 
-static int assign(struct rules *rules, const char *key, const char *value) {
+static int add_option_after(struct rules *rules, char *value) {
+  char *space = strrchr(value, ' ');
+  if (!space || space == value || !space[1])
+    return 0;
+  *space = '\0';
+  return add_item(&rules->add_after, value) &&
+         add_item(&rules->added_options, space + 1);
+}
+
+static int assign(struct rules *rules, const char *key, char *value) {
   if (strcmp(key, "program") == 0)
     return (rules->program = value) != NULL;
   if (strcmp(key, "off") == 0)
@@ -51,6 +62,8 @@ static int assign(struct rules *rules, const char *key, const char *value) {
     return add_item(&rules->only_with_arguments, value);
   if (strcmp(key, "option-with-value") == 0)
     return add_item(&rules->options_with_value, value);
+  if (strcmp(key, "add-after") == 0)
+    return add_option_after(rules, value);
   if (strcmp(key, "original-for") == 0)
     return add_item(&rules->original_for, value);
   if (strcmp(key, "original-for-under-decimal-comma") == 0)
@@ -157,7 +170,7 @@ static int read_line(char *line, struct section *section,
   if (!separator)
     return 0;
   *separator = '\0';
-  const char *value = separator + 3;
+  char *value = separator + 3;
   if (!section->command)
     return strcmp(line, "off") == 0 &&
            (chosen->is_everything_off = is_yes(value));

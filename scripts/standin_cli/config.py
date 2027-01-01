@@ -7,6 +7,7 @@ LIST_KEYS = (
     "only-with-option",
     "only-with-argument",
     "option-with-value",
+    "add-after",
     "original-for",
     "original-for-under-decimal-comma",
     "rejection",
@@ -61,6 +62,8 @@ def config_path() -> pathlib.Path:
 
 
 def assign(replacement: Replacement, key: str, value: str) -> bool:
+    if key == "add-after" and not all(value.rpartition(" ")):
+        return False
     if key == "program" and value:
         replacement.program = value
     elif key in LIST_KEYS and value and len(replacement.lists[key]) < LONGEST_LIST:

@@ -6,6 +6,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include "add_options.h"
 #include "choose_program.h"
 #include "config.h"
 #include "find_program.h"
@@ -136,15 +137,16 @@ int main(int argument_count, char **arguments) {
     reason.text = "its program is not on PATH";
   if (is_set("STANDIN_EXPLAIN"))
     return explain(arguments[0], program, reason);
+  char **longer = with_added_options(&rules, argument_count, arguments);
   if (!reason.text && rules.single_run) {
-    become_replacement(program, arguments);
+    become_replacement(program, longer);
     run_original(arguments);
   }
   int errors[2];
   if (reason.text || pipe(errors) != 0)
     run_original(arguments);
   fcntl(errors[0], F_SETFD, FD_CLOEXEC);
-  pid_t child = start_replacement(program, arguments, errors);
+  pid_t child = start_replacement(program, longer, errors);
   if (child < 0)
     run_original(arguments);
   close(errors[1]);

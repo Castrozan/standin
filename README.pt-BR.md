@@ -45,6 +45,9 @@ responderia, e `standin off` devolve tudo aos originais.
 
 Uma regra pode valer para um só subcomando: `standin set "git status" PROGRAMA` deixa o resto do `git` com o original.
 
+Uma regra também pode acrescentar uma opção. No Mac, `git grep -E` ignora `\b` em silêncio, e `add-after = -E -P` faz o
+mesmo Git encontrar.
+
 O `jq` quase sempre lê de um pipe, e um pipe não pode ser lido duas vezes. As regras dele dizem `single-run = yes`: depois
 que o dublê começa, só ele roda, e se quebrar você vê a falha em vez de meia resposta.
 

@@ -1,0 +1,1 @@
+{"does":"A rule can add an option right after one that was typed, and never changes what was typed, so the system's own Git answers a search that needs -P and nobody maintains a patched Git.","paths":["launcher/add_options.h","launcher/config.h","scripts/standin_cli/config.py"]}
