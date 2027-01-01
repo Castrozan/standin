@@ -5,7 +5,8 @@ from dataclasses import dataclass, field
 
 LIST_KEYS = (
     "only-with-option",
-    "only-with-argument",
+    "only-for-command",
+    "option-with-value",
     "original-for",
     "original-for-under-decimal-comma",
     "rejection",

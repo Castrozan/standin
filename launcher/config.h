@@ -19,7 +19,8 @@ struct rules {
   int original_for_overlapping_paths;
   int single_run;
   struct list only_with_options;
-  struct list only_with_arguments;
+  struct list only_for_commands;
+  struct list options_with_value;
   struct list original_for;
   struct list original_for_under_decimal_comma;
   struct list rejections;
@@ -45,8 +46,10 @@ static int assign(struct rules *rules, const char *key, const char *value) {
     return rules->single_run = is_yes(value);
   if (strcmp(key, "only-with-option") == 0)
     return add_item(&rules->only_with_options, value);
-  if (strcmp(key, "only-with-argument") == 0)
-    return add_item(&rules->only_with_arguments, value);
+  if (strcmp(key, "only-for-command") == 0)
+    return add_item(&rules->only_for_commands, value);
+  if (strcmp(key, "option-with-value") == 0)
+    return add_item(&rules->options_with_value, value);
   if (strcmp(key, "original-for") == 0)
     return add_item(&rules->original_for, value);
   if (strcmp(key, "original-for-under-decimal-comma") == 0)
