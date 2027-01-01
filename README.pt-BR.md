@@ -60,7 +60,7 @@ nix profile install github:Castrozan/standin
 jovem que se declara em pré-alfa inicial, e são compilados do código-fonte dela.
 
 ```sh
-git clone --depth 1 --branch v0.0.29 https://github.com/anomalyco/blood
+git clone --depth 1 --branch v0.0.30 https://github.com/anomalyco/blood
 cd blood
 for app in bdu bfd bgrep bjq; do
   nix run github:grisetio/blood-nix -- build apps/$app -o ~/.local/bin/$app
