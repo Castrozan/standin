@@ -13,6 +13,7 @@ struct list {
 };
 
 struct rules {
+  int arguments_before;
   const char *problem;
   const char *program;
   int is_off;
@@ -90,15 +91,15 @@ static int is_listed(const struct list *list, const char *option) {
   return 0;
 }
 
-static const char *subcommand_in(const struct list *options_with_value,
-                                 char **arguments) {
+static int subcommand_position(const struct list *options_with_value,
+                               char **arguments) {
   for (char **argument = arguments + 1; *argument; argument++) {
     if (is_listed(options_with_value, *argument) && argument[1])
       argument++;
     else if ((*argument)[0] != '-')
-      return *argument;
+      return (int)(argument - arguments);
   }
-  return NULL;
+  return 0;
 }
 
 struct section {
@@ -127,16 +128,18 @@ static void choose_section(struct chosen_rules *chosen,
                            const struct section *section, char **arguments) {
   if (!section->command || strcmp(section->command, arguments[0]) != 0)
     return;
+  int position = 0;
   if (section->subcommand) {
-    const char *given =
-        subcommand_in(&section->rules.options_with_value, arguments);
-    if (!given || strcmp(given, section->subcommand) != 0)
+    position =
+        subcommand_position(&section->rules.options_with_value, arguments);
+    if (!position || strcmp(arguments[position], section->subcommand) != 0)
       return;
   } else if (chosen->is_for_subcommand) {
     return;
   }
   chosen->is_for_subcommand = section->subcommand != NULL;
   chosen->rules = section->rules;
+  chosen->rules.arguments_before = position;
 }
 
 static int read_line(char *line, struct section *section,

@@ -73,6 +73,8 @@ find_reason_for_original(const struct rules *rules, int argument_count,
     return (struct reason_for_original){"off", NULL};
   if (rules->problem)
     return (struct reason_for_original){rules->problem, NULL};
+  argument_count -= rules->arguments_before;
+  arguments += rules->arguments_before;
   if (rules->only_with_options.count &&
       !has_one_listed_option(&rules->only_with_options, arguments))
     return (struct reason_for_original){"only-with-option", NULL};
