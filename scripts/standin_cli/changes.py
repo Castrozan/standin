@@ -57,6 +57,16 @@ def leave_as_is(_: Config, __: argparse.Namespace) -> None:
     pass
 
 
+def installed_replacements(config: Config) -> list[str]:
+    installed = []
+    for name, replacement in config.replacements.items():
+        if original_of(replacement.program) is None:
+            print(f"{name} stays the original: {replacement.program} is not on PATH")
+        else:
+            installed.append(name)
+    return installed
+
+
 def change(request: argparse.Namespace) -> int:
     with only_one_writer():
         path = config_path()
@@ -66,5 +76,5 @@ def change(request: argparse.Namespace) -> int:
         if config.text() != before:
             write_config(path, config)
             print(f"wrote {path.resolve()}")
-        link(links_directory(), config.replacements)
+        link(links_directory(), installed_replacements(config))
     return 0

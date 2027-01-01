@@ -16,7 +16,7 @@ def list_replacements(_: argparse.Namespace) -> int:
     config = read_config(config_path())
     inactive_count = 0
     for name, replacement in sorted(config.replacements.items()):
-        reason = "off" if config.is_off or replacement.switches["off"] else why_inactive(name)
+        reason = "off" if config.is_off or replacement.switches["off"] else why_inactive(name, replacement.program)
         inactive_count += reason not in (None, "off")
         print(f"{name}\t{reason or 'active'}")
         print("\n".join(f"\t{line}" for line in replacement.lines()))

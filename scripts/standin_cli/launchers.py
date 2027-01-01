@@ -65,7 +65,9 @@ def explanation(name: str, arguments: list[str]) -> list[str]:
     return completed.stdout.rstrip("\n").split("\t")
 
 
-def why_inactive(name: str) -> str | None:
+def why_inactive(name: str, program: str) -> str | None:
+    if original_of(program) is None:
+        return f"{program} is not on PATH"
     found = shutil.which(name)
     if found is None:
         return "not on PATH"
