@@ -19,7 +19,7 @@ struct rules {
   int original_for_overlapping_paths;
   int single_run;
   struct list only_with_options;
-  struct list only_for_commands;
+  struct list only_with_arguments;
   struct list options_with_value;
   struct list original_for;
   struct list original_for_under_decimal_comma;
@@ -46,8 +46,8 @@ static int assign(struct rules *rules, const char *key, const char *value) {
     return rules->single_run = is_yes(value);
   if (strcmp(key, "only-with-option") == 0)
     return add_item(&rules->only_with_options, value);
-  if (strcmp(key, "only-for-command") == 0)
-    return add_item(&rules->only_for_commands, value);
+  if (strcmp(key, "only-with-argument") == 0)
+    return add_item(&rules->only_with_arguments, value);
   if (strcmp(key, "option-with-value") == 0)
     return add_item(&rules->options_with_value, value);
   if (strcmp(key, "original-for") == 0)
@@ -83,39 +83,99 @@ static char *read_config(void) {
   return text;
 }
 
-static int read_line(char *line, const char *name, struct rules *own,
-                     struct rules **current) {
-  static struct rules another;
+static int is_listed(const struct list *list, const char *option) {
+  for (int index = 0; index < list->count; index++)
+    if (strcmp(list->items[index], option) == 0)
+      return 1;
+  return 0;
+}
+
+static const char *subcommand_in(const struct list *options_with_value,
+                                 char **arguments) {
+  for (char **argument = arguments + 1; *argument; argument++) {
+    if (is_listed(options_with_value, *argument) && argument[1])
+      argument++;
+    else if ((*argument)[0] != '-')
+      return *argument;
+  }
+  return NULL;
+}
+
+struct section {
+  const char *command;
+  const char *subcommand;
+  struct rules rules;
+};
+
+struct chosen_rules {
+  int is_everything_off;
+  int is_for_subcommand;
+  struct rules rules;
+};
+
+static void open_section(struct section *section, char *name) {
+  memset(section, 0, sizeof *section);
+  section->command = name;
+  char *space = strchr(name, ' ');
+  if (!space)
+    return;
+  *space = '\0';
+  section->subcommand = space + 1;
+}
+
+static void choose_section(struct chosen_rules *chosen,
+                           const struct section *section, char **arguments) {
+  if (!section->command || strcmp(section->command, arguments[0]) != 0)
+    return;
+  if (section->subcommand) {
+    const char *given =
+        subcommand_in(&section->rules.options_with_value, arguments);
+    if (!given || strcmp(given, section->subcommand) != 0)
+      return;
+  } else if (chosen->is_for_subcommand) {
+    return;
+  }
+  chosen->is_for_subcommand = section->subcommand != NULL;
+  chosen->rules = section->rules;
+}
+
+static int read_line(char *line, struct section *section,
+                     struct chosen_rules *chosen, char **arguments) {
   size_t length = strlen(line);
   if (length == 0)
     return 1;
   if (line[0] == '[' && line[length - 1] == ']') {
     line[length - 1] = '\0';
-    memset(&another, 0, sizeof another);
-    *current = strcmp(line + 1, name) == 0 ? own : &another;
+    choose_section(chosen, section, arguments);
+    open_section(section, line + 1);
     return 1;
   }
   char *separator = strstr(line, " = ");
   if (!separator)
     return 0;
   *separator = '\0';
-  if (!*current)
-    return strcmp(line, "off") == 0 && assign(own, line, separator + 3);
-  return assign(*current, line, separator + 3);
+  const char *value = separator + 3;
+  if (!section->command)
+    return strcmp(line, "off") == 0 &&
+           (chosen->is_everything_off = is_yes(value));
+  return assign(&section->rules, line, value);
 }
 
-static struct rules rules_for(const char *name) {
-  struct rules rules = {0};
-  struct rules *current = NULL;
+static struct rules rules_for(char **arguments) {
+  static struct section section;
+  static struct chosen_rules chosen;
   char *rest = read_config();
   if (!rest)
     return (struct rules){.problem = "the config cannot be read"};
   for (char *line; (line = strsep(&rest, "\n"));)
-    if (!read_line(line, name, &rules, &current))
+    if (!read_line(line, &section, &chosen, arguments))
       return (struct rules){.problem = "the config is broken"};
-  if (!rules.program)
-    rules.problem = "the config has no program for it";
-  return rules;
+  choose_section(&chosen, &section, arguments);
+  if (!chosen.rules.program)
+    chosen.rules.problem = "the config has no program for it";
+  if (chosen.is_everything_off)
+    chosen.rules.is_off = 1;
+  return chosen.rules;
 }
 
 #endif

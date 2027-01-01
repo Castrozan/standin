@@ -13,7 +13,7 @@
 
 extern char **environ;
 
-enum { USAGE_ERROR = 2 };
+enum { USAGE_ERROR = 2, GIT_FATAL_ERROR = 128, GIT_USAGE_ERROR = 129 };
 
 static volatile sig_atomic_t replacement_process = 0;
 
@@ -78,9 +78,14 @@ static int supervise(pid_t child, int errors, struct held_errors *held) {
   return status;
 }
 
+static int refuses_command_line(int exit_code) {
+  return exit_code == USAGE_ERROR || exit_code == GIT_FATAL_ERROR ||
+         exit_code == GIT_USAGE_ERROR;
+}
+
 static int was_rejected(const struct held_errors *held, int status) {
   return held->length > 0 && WIFEXITED(status) &&
-         WEXITSTATUS(status) == USAGE_ERROR;
+         refuses_command_line(WEXITSTATUS(status));
 }
 
 static int has_crashed(int status) {
@@ -123,7 +128,7 @@ static int explain(const char *name, const char *program,
 
 int main(int argument_count, char **arguments) {
   arguments[0] = (char *)name_in(arguments[0]);
-  struct rules rules = rules_for(arguments[0]);
+  struct rules rules = rules_for(arguments);
   struct reason_for_original reason =
       find_reason_for_original(&rules, argument_count, arguments);
   const char *program = reason.text ? NULL : find_program(rules.program);

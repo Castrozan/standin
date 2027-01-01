@@ -31,27 +31,12 @@ static int uses_decimal_comma(void) {
   return strcmp(localeconv()->decimal_point, ".") != 0;
 }
 
-static int is_listed(const struct list *list, const char *option) {
-  for (int index = 0; index < list->count; index++)
-    if (strcmp(list->items[index], option) == 0)
+static int has_matching_argument(const struct list *patterns,
+                                 char **arguments) {
+  for (char **argument = arguments + 1; *argument; argument++)
+    if (matches_any(patterns->items, *argument))
       return 1;
   return 0;
-}
-
-static const char *command_in(const struct list *options_with_value,
-                              char **arguments) {
-  for (char **argument = arguments + 1; *argument; argument++) {
-    if (is_listed(options_with_value, *argument) && argument[1])
-      argument++;
-    else if ((*argument)[0] != '-')
-      return *argument;
-  }
-  return NULL;
-}
-
-static int runs_listed_command(const struct rules *rules, char **arguments) {
-  const char *command = command_in(&rules->options_with_value, arguments);
-  return command && is_listed(&rules->only_for_commands, command);
 }
 
 static int has_one_listed_option(const struct list *list, char **arguments) {
@@ -91,8 +76,9 @@ find_reason_for_original(const struct rules *rules, int argument_count,
   if (rules->only_with_options.count &&
       !has_one_listed_option(&rules->only_with_options, arguments))
     return (struct reason_for_original){"only-with-option", NULL};
-  if (rules->only_for_commands.count && !runs_listed_command(rules, arguments))
-    return (struct reason_for_original){"only-for-command", NULL};
+  if (rules->only_with_arguments.count &&
+      !has_matching_argument(&rules->only_with_arguments, arguments))
+    return (struct reason_for_original){"only-with-argument", NULL};
   struct reason_for_original reason = reason_in_arguments(rules, arguments);
   if (!reason.text && rules->original_for_overlapping_paths &&
       have_overlapping_paths(argument_count, arguments))

@@ -6,6 +6,8 @@ import shutil
 import subprocess
 from collections.abc import Iterable, Iterator
 
+from standin_cli.config import command_of
+
 LAUNCHER_NAME = "standin-launcher"
 
 
@@ -68,7 +70,7 @@ def explanation(name: str, arguments: list[str]) -> list[str]:
 def why_inactive(name: str, program: str) -> str | None:
     if original_of(program) is None:
         return f"{program} is not on PATH"
-    found = shutil.which(name)
+    found = shutil.which(command_of(name))
     if found is None:
         return "not on PATH"
     return None if is_a_launcher(found) else f"hidden, PATH finds {found} first"

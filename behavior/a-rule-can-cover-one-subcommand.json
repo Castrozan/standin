@@ -1,0 +1,1 @@
+{"does":"A rule can cover one subcommand, so a faster program answers git status while Git answers the rest.","paths":["launcher/config.h","scripts/standin_cli/config.py"]}

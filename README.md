@@ -43,6 +43,8 @@ nothing sped up. Account notices and temporary paths are hidden.
 The rules are one small file, and a change applies to the next command. `standin explain du -sh .` tells you who would
 answer, and `standin off` sends everyone home.
 
+A rule can cover one subcommand: `standin set "git status" PROGRAM` leaves the rest of `git` with the original.
+
 `jq` usually reads a pipe, and a pipe can't be read twice. Its rules say `single-run = yes`: once the double starts, it is
 the only one that runs, and if it crashes you see the crash instead of half an answer.
 

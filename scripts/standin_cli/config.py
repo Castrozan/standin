@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 LIST_KEYS = (
     "only-with-option",
-    "only-for-command",
+    "only-with-argument",
     "option-with-value",
     "original-for",
     "original-for-under-decimal-comma",
@@ -18,6 +18,10 @@ LONGEST_LIST = 64
 
 class BrokenConfig(Exception):
     pass
+
+
+def command_of(name: str) -> str:
+    return name.partition(" ")[0]
 
 
 @dataclass
@@ -38,6 +42,9 @@ class Replacement:
 class Config:
     is_off: bool = False
     replacements: dict[str, Replacement] = field(default_factory=dict)
+
+    def commands(self) -> set[str]:
+        return {command_of(name) for name in self.replacements}
 
     def text(self) -> str:
         sections = ["off = yes"] if self.is_off else []

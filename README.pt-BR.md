@@ -43,6 +43,8 @@ de voltar para buscar a resposta. Tempo real, nada foi acelerado. Avisos da cont
 As regras são um único arquivo pequeno, e uma mudança vale a partir do próximo comando. `standin explain du -sh .` diz quem
 responderia, e `standin off` devolve tudo aos originais.
 
+Uma regra pode valer para um só subcomando: `standin set "git status" PROGRAMA` deixa o resto do `git` com o original.
+
 O `jq` quase sempre lê de um pipe, e um pipe não pode ser lido duas vezes. As regras dele dizem `single-run = yes`: depois
 que o dublê começa, só ele roda, e se quebrar você vê a falha em vez de meia resposta.
 

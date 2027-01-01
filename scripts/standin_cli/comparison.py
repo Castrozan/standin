@@ -124,20 +124,20 @@ def differences(version: Version, call: dict) -> dict[str, str | None]:
 
 def compare_answers(request: argparse.Namespace) -> int:
     config = (request.version / request.config).resolve()
-    replacements = read_config(config).replacements
+    commands = read_config(config).commands()
     with tempfile.TemporaryDirectory() as directory:
         version = Version(config, pathlib.Path(directory))
-        link(version.links, replacements)
+        link(version.links, commands)
         for line in sys.stdin:
             call = json.loads(line)
-            is_compared = call["name"] in replacements and os.path.isdir(call["cwd"])
+            is_compared = call["name"] in commands and os.path.isdir(call["cwd"])
             found = differences(version, call) if is_compared else {}
             print(json.dumps({part: {"verdict": verdict} for part, verdict in found.items() if verdict}), flush=True)
     return 0
 
 
 def print_past_commands(_: argparse.Namespace) -> int:
-    for harness, command in past_commands(set(read_config(config_path()).replacements)):
+    for harness, command in past_commands(read_config(config_path()).commands()):
         if not command.can_run_again or not pathlib.Path(command.directory).is_dir():
             continue
         past_input = {

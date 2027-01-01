@@ -1,6 +1,6 @@
 import argparse
 
-from standin_cli.config import LIST_KEYS, Config, Replacement, config_path, read_config, write_config
+from standin_cli.config import LIST_KEYS, Config, Replacement, command_of, config_path, read_config, write_config
 from standin_cli.launchers import link, links_directory, only_one_writer, original_of
 
 
@@ -11,7 +11,7 @@ def replacement_in(config: Config, name: str) -> Replacement:
 
 
 def set_program(config: Config, request: argparse.Namespace) -> None:
-    if "/" in request.name or original_of(request.name) is None:
+    if "/" in request.name or original_of(command_of(request.name)) is None:
         raise SystemExit(f"{request.name} is not a command on PATH")
     if original_of(request.program) is None:
         raise SystemExit(f"{request.program} is not a program on PATH")
@@ -63,7 +63,7 @@ def installed_replacements(config: Config) -> list[str]:
         if original_of(replacement.program) is None:
             print(f"{name} stays the original: {replacement.program} is not on PATH")
         else:
-            installed.append(name)
+            installed.append(command_of(name))
     return installed
 
 
