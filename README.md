@@ -60,7 +60,7 @@ nix profile install github:Castrozan/standin
 young language that calls itself early pre-alpha, and are built from its source.
 
 ```sh
-git clone --depth 1 --branch v0.0.28 https://github.com/anomalyco/blood
+git clone --depth 1 --branch v0.0.29 https://github.com/anomalyco/blood
 cd blood
 for app in bdu bfd bgrep bjq; do
   nix run github:grisetio/blood-nix -- build apps/$app -o ~/.local/bin/$app
