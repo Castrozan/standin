@@ -26,6 +26,13 @@ static int matches_any(const char *const *patterns, const char *argument) {
   return 0;
 }
 
+static int has_matching_argument(const struct list *list, char **arguments) {
+  for (char **argument = arguments + 1; *argument; argument++)
+    if (matches_any(list->items, *argument))
+      return 1;
+  return 0;
+}
+
 static int uses_decimal_comma(void) {
   setlocale(LC_NUMERIC, "");
   return strcmp(localeconv()->decimal_point, ".") != 0;
@@ -75,6 +82,9 @@ find_reason_for_original(const struct rules *rules, int argument_count,
   if (rules->only_with_options.count &&
       !has_one_listed_option(&rules->only_with_options, arguments))
     return (struct reason_for_original){"only-with-option", NULL};
+  if (rules->only_with_arguments.count &&
+      !has_matching_argument(&rules->only_with_arguments, arguments))
+    return (struct reason_for_original){"only-with-argument", NULL};
   struct reason_for_original reason = reason_in_arguments(rules, arguments);
   if (!reason.text && rules->original_for_overlapping_paths &&
       have_overlapping_paths(argument_count, arguments))

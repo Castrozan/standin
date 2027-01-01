@@ -3,7 +3,13 @@ import pathlib
 import tempfile
 from dataclasses import dataclass, field
 
-LIST_KEYS = ("only-with-option", "original-for", "original-for-under-decimal-comma", "rejection")
+LIST_KEYS = (
+    "only-with-option",
+    "only-with-argument",
+    "original-for",
+    "original-for-under-decimal-comma",
+    "rejection",
+)
 SWITCH_KEYS = ("original-for-overlapping-paths", "single-run", "off")
 KEYS = ("program", *LIST_KEYS, *SWITCH_KEYS)
 LONGEST_LIST = 64
