@@ -18,6 +18,7 @@ struct options {
   struct strings passed_on;
   const char *after;
   const char *before;
+  const char *color;
   char syntax;
   char file_names;
   int are_binaries_skipped;
@@ -145,8 +146,7 @@ static void set_valued_option(struct options *options, char letter,
     set_binary_files(options, value);
     break;
   case 5:
-    if (strcmp(value, "always") == 0)
-      refuse("color");
+    options->color = value;
     break;
   }
 }
@@ -246,7 +246,7 @@ static char **read_long_option(struct options *options, char **argument) {
       return argument;
     }
     if (!value && LONG_OPTIONS[index].value == 2)
-      return argument;
+      value = "auto";
     if (!value && !(value = *++argument))
       refuse("missing value");
     set_valued_option(options, LONG_OPTIONS[index].letter, value);
@@ -278,7 +278,7 @@ static char **read_short_options(struct options *options, char **argument) {
 }
 
 static struct options read_options(char **arguments) {
-  struct options options = {.syntax = 'G'};
+  struct options options = {.syntax = 'G', .color = "never"};
   int are_options_over = 0;
   for (char **argument = arguments + 1; *argument; argument++) {
     if (are_options_over || (*argument)[0] != '-' || !(*argument)[1])

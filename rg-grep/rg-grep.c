@@ -219,7 +219,8 @@ int main(int argument_count, char **arguments) {
   add(&command, "--hidden");
   add(&command, "--no-heading");
   add(&command, "--no-line-number");
-  add(&command, "--color=never");
+  add(&command, "--color");
+  add(&command, options.color);
   add(&command, "--regex-size-limit=1G");
   add(&command, "--dfa-size-limit=1G");
   add(&command, options.ignores_case ? "--ignore-case" : "--case-sensitive");
