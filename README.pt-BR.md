@@ -61,7 +61,7 @@ Você precisa do [Nix](https://nixos.org/download/) em um Mac com Apple Silicon 
 nix profile install github:Castrozan/standin
 ```
 
-**2. Os dublês.** O Standin não os inclui. Estes quatro vêm da [Blood](https://github.com/anomalyco/blood), uma linguagem
+**2. Os dublês.** O Standin inclui só o `rg-grep`. Estes quatro vêm da [Blood](https://github.com/anomalyco/blood), uma linguagem
 jovem que se declara em pré-alfa inicial, e são compilados do código-fonte dela.
 
 ```sh
@@ -76,6 +76,10 @@ O `ffmpeg` e o `ffprobe` ficam com o [smear](https://github.com/alecharmon/smear
 com [os codificadores com perda desligados](https://github.com/Castrozan/.dotfiles/blob/main/machine-configuration/terminal/standin/smear-package.nix),
 então o original continua fazendo toda codificação que poderia custar qualidade. Sem o smear, as regras apenas rodam os
 originais.
+
+O `rg-grep` vem com o Standin. Ele transforma um comando `grep` em um `rg`, então um padrão largo como
+`grep -o '.\{900\}palavra.\{500\}'` em linhas de alguns megabytes termina na hora, em vez de rodar por minutos. O que o `rg`
+não sabe responder vai para o seu próprio `grep`.
 
 **3. As regras.** Comece pelas
 [que eu uso todos os dias](https://github.com/Castrozan/.dotfiles/blob/main/machine-configuration/terminal/standin/config):

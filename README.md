@@ -61,7 +61,7 @@ You need [Nix](https://nixos.org/download/) on an Apple Silicon Mac or x86-64 Li
 nix profile install github:Castrozan/standin
 ```
 
-**2. The doubles.** Standin does not include them. These four come from [Blood](https://github.com/anomalyco/blood), a
+**2. The doubles.** Standin includes only `rg-grep`. These four come from [Blood](https://github.com/anomalyco/blood), a
 young language that calls itself early pre-alpha, and are built from its source.
 
 ```sh
@@ -75,6 +75,10 @@ done
 `ffmpeg` and `ffprobe` are played by [smear](https://github.com/alecharmon/smear), also written in Blood. I build it with
 [its lossy encoders switched off](https://github.com/Castrozan/.dotfiles/blob/main/machine-configuration/terminal/standin/smear-package.nix),
 so the original still does every encode that could cost quality. Without smear, the rules simply run the originals.
+
+`rg-grep` comes with Standin. It turns a `grep` command into an `rg` one, so a wide pattern such as
+`grep -o '.\{900\}word.\{500\}'` on lines of a few megabytes ends at once instead of running for minutes. What `rg` cannot
+answer goes to your own `grep`.
 
 **3. The rules.** Start from [the ones I use every day](https://github.com/Castrozan/.dotfiles/blob/main/machine-configuration/terminal/standin/config):
 
