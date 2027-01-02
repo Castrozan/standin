@@ -66,7 +66,7 @@ def assign(replacement: Replacement, key: str, value: str) -> bool:
         return False
     if key == "program" and value:
         replacement.program = value
-    elif key in LIST_KEYS and value and len(replacement.lists[key]) < LONGEST_LIST:
+    elif key in LIST_KEYS and len(replacement.lists[key]) < LONGEST_LIST:
         replacement.lists[key].append(value)
     elif key in SWITCH_KEYS and value == "yes":
         replacement.switches[key] = True
