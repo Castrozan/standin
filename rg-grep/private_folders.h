@@ -6,6 +6,12 @@
 
 #include "options.h"
 
+#ifdef __APPLE__
+enum { IS_MAC = 1 };
+#else
+enum { IS_MAC = 0 };
+#endif
+
 static int holds(const char *folder, const char *path) {
   size_t length = strlen(folder);
   if (length > 0 && folder[length - 1] == '/')
@@ -31,9 +37,8 @@ static int reaches_private_folders(const struct options *options,
 
 static void skip_private_folders(const struct options *options,
                                  struct strings *command) {
-#ifdef __APPLE__
   const char *home = getenv("HOME");
-  if (!home || !options->is_recursive)
+  if (!IS_MAC || !home || !options->is_recursive)
     return;
   struct text library = {0};
   append(&library, home);
@@ -50,10 +55,6 @@ static void skip_private_folders(const struct options *options,
   fputs("grep: skips ~/Library/Containers and ~/Library/Group Containers "
         "(data from other apps). To search one, give its path.\n",
         stderr);
-#else
-  (void)options;
-  (void)command;
-#endif
 }
 
 #endif
