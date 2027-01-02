@@ -10,6 +10,7 @@ static const double UNLIMITED = 1e9;
 struct branch {
   struct text text;
   double longest;
+  int is_never_empty;
 };
 
 struct branches {
@@ -61,12 +62,14 @@ static void put_longest_first(struct branches *branches) {
 }
 
 static struct branch joined(const struct branches *branches) {
-  struct branch whole = {0};
+  struct branch whole = {.is_never_empty = 1};
   append(&whole.text, "");
   for (size_t index = 0; index < branches->count; index++) {
     if (index > 0)
       append(&whole.text, "|");
     append(&whole.text, branches->items[index].text.bytes);
+    if (!branches->items[index].is_never_empty)
+      whole.is_never_empty = 0;
     if (branches->items[index].longest > whole.longest)
       whole.longest = branches->items[index].longest;
   }
@@ -75,7 +78,7 @@ static struct branch joined(const struct branches *branches) {
 
 static const char *interval_end(const struct pattern *pattern,
                                 const char *input, struct text *interval,
-                                double *most) {
+                                int *needs_one, double *most) {
   const char *digits = input;
   while (isdigit((unsigned char)*input))
     input++;
@@ -84,6 +87,7 @@ static const char *interval_end(const struct pattern *pattern,
   append_bytes(interval, has_least ? digits : "0",
                has_least ? (size_t)(input - digits) : 1);
   *most = atof(digits);
+  *needs_one = atof(digits) > 0;
   if (*input == ',') {
     const char *limit = ++input;
     while (isdigit((unsigned char)*input))
@@ -100,8 +104,9 @@ static const char *interval_end(const struct pattern *pattern,
 }
 
 static int append_repetition(struct pattern *pattern, struct text *output,
-                             double *most) {
+                             int *needs_one, double *most) {
   const char *input = pattern->rest;
+  *needs_one = 0;
   if (*input == '*') {
     append(output, "*");
     *most = UNLIMITED;
@@ -113,12 +118,14 @@ static int append_repetition(struct pattern *pattern, struct text *output,
     char operator = input[length - 1];
     append_bytes(output, &operator, 1);
     *most = operator == '+' ? UNLIMITED : 1;
+    *needs_one = operator == '+';
     pattern->rest = input + length;
     return 1;
   }
   if (is_operator(pattern, input, '{')) {
     struct text interval = {0};
-    const char *end = interval_end(pattern, input + length, &interval, most);
+    const char *end =
+        interval_end(pattern, input + length, &interval, needs_one, most);
     if (end) {
       append(output, interval.bytes);
       pattern->rest = end;
@@ -164,8 +171,8 @@ static int ends_branch(const struct pattern *pattern, const char *at,
 
 static struct branch translated_alternation(struct pattern *pattern, int depth);
 
-static double append_group(struct pattern *pattern, struct text *output,
-                           int depth) {
+static struct branch append_group(struct pattern *pattern,
+                                  struct text *output, int depth) {
   pattern->rest += operator_length(pattern);
   struct branch group = translated_alternation(pattern, depth + 1);
   if (!is_operator(pattern, pattern->rest, ')'))
@@ -174,11 +181,12 @@ static double append_group(struct pattern *pattern, struct text *output,
   append(output, "(");
   append(output, group.text.bytes);
   append(output, ")");
-  return group.longest;
+  return group;
 }
 
-static double append_atom(struct pattern *pattern, struct text *output,
-                          int depth) {
+static struct branch append_atom(struct pattern *pattern, struct text *output,
+                                 int depth) {
+  struct branch atom = {.longest = 1, .is_never_empty = 1};
   const char *input = pattern->rest;
   if (is_operator(pattern, input, '('))
     return append_group(pattern, output, depth);
@@ -189,9 +197,9 @@ static double append_atom(struct pattern *pattern, struct text *output,
   } else if (*input == '\\') {
     append_escape(pattern, output);
     if (strchr("bB<>`'", input[1]))
-      return 0;
+      return (struct branch){0};
     if (input[1] >= '1' && input[1] <= '9')
-      return UNLIMITED;
+      return (struct branch){.longest = UNLIMITED};
   } else if (*input == '.') {
     append(output, ".");
     pattern->rest++;
@@ -199,7 +207,7 @@ static double append_atom(struct pattern *pattern, struct text *output,
     append_literal(output, *input);
     pattern->rest++;
   }
-  return 1;
+  return atom;
 }
 
 static int append_anchor(struct pattern *pattern, struct text *output,
@@ -219,29 +227,39 @@ static struct branch translated_branch(struct pattern *pattern, int depth) {
   struct branch branch = {0};
   append(&branch.text, "");
   int is_at_start = 1;
+  int is_after_anchor = 0;
   while (!ends_branch(pattern, pattern->rest, depth)) {
-    if (append_anchor(pattern, &branch.text, is_at_start, depth))
+    if (append_anchor(pattern, &branch.text, is_at_start && !is_after_anchor,
+                      depth)) {
+      is_after_anchor = 1;
       continue;
-    double longest = 1;
+    }
+    struct branch atom = {.longest = 1, .is_never_empty = 1};
     double most;
+    int needs_one;
     if (is_at_start && *pattern->rest == '*' && !pattern->is_extended) {
       append(&branch.text, "\\*");
       pattern->rest++;
     } else {
       struct text unused = {0};
-      if (is_at_start && append_repetition(pattern, &unused, &most))
+      if (is_at_start &&
+          append_repetition(pattern, &unused, &needs_one, &most))
         refuse("leading repetition");
-      longest = append_atom(pattern, &branch.text, depth);
+      atom = append_atom(pattern, &branch.text, depth);
     }
     is_at_start = 0;
     for (int count = 0;
-         append_repetition(pattern, &branch.text, &most); count++) {
+         append_repetition(pattern, &branch.text, &needs_one, &most);
+         count++) {
       if (count > 0 && !pattern->is_extended)
         refuse("repeated repetition");
-      if (count == 0)
-        longest *= most;
+      if (count == 0) {
+        atom.longest *= most;
+        atom.is_never_empty = atom.is_never_empty && needs_one;
+      }
     }
-    branch.longest += longest;
+    branch.longest += atom.longest;
+    branch.is_never_empty = branch.is_never_empty || atom.is_never_empty;
   }
   return branch;
 }

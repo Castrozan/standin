@@ -90,8 +90,11 @@ static void add_translated_patterns(const struct options *options,
     add_branch(&branches, translated_alternation(&pattern, 0));
   }
   put_longest_first(&branches);
+  struct branch whole = joined(&branches);
+  if (options->only_matching && !whole.is_never_empty)
+    refuse("empty match");
   add(command, "--regexp");
-  add(command, joined(&branches).text.bytes);
+  add(command, whole.text.bytes);
 }
 
 static void add_patterns(const struct options *options,
