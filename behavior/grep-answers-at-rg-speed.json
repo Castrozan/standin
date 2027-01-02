@@ -1,0 +1,1 @@
+{"does":"Whatever pattern an agent gives grep, on any file, the answer comes as fast as rg finds it, and the agent never needs to know rg answered; only what rg cannot answer goes to the original grep.","paths":["rg-grep/rg-grep.c","rg-grep/pattern.h","rg-grep/options.h"]}
